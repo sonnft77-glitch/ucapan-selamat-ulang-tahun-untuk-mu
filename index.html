@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Selamat Ulang Tahun, Sayang! 💖</title>
+<meta name="description" content="Website ucapan selamat ulang tahun romantis untuk pasangan">
+<style>
+  :root{
+    --pink:#ff6fa5;
+    --rose:#ff4d6d;
+    --red:#ff2e63;
+    --gold:#f9c667;
+    --bg1:#2a0e24;
+    --bg2:#3a0f2a;
+    --text:#fff7fb;
+    --muted:#ffe3ef;
+    --card:#ffffff14;
+    --shadow:0 10px 30px rgba(0,0,0,.25);
+    --radius:1.25rem;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,Apple Color Emoji,Segoe UI Emoji;
+    color:var(--text);
+    background: radial-gradient(1000px 600px at 20% 0%, #6a0035 0%, transparent 60%),
+                radial-gradient(1200px 800px at 100% 100%, #40122d 0%, transparent 60%),
+                linear-gradient(135deg,var(--bg1),var(--bg2));
+    overflow-x:hidden;
+  }
+
+  /* Star canvas & floating balloons layer */
+  #starsCanvas{
+    position:fixed; inset:0; z-index:-2;
+  }
+  .balloon{
+    position:fixed;
+    bottom:-15vh;
+    width:28px; height:36px;
+    border-radius:50% 50% 45% 45%;
+    background: radial-gradient(circle at 30% 30%, #fff6, transparent 40%), var(--pink);
+    box-shadow: inset 0 -8px 18px #0003, 0 10px 20px #0002;
+    transform: translateX(-50%) scale(1) rotate(2deg);
+    z-index:-1;
+  }
+  .balloon::after{
+    content:"";
+    position:absolute; bottom:-14px; left:50%; transform:translateX(-50%);
+    width:2px; height:40px; background:#ffffff66;
+  }
+  @keyframes floatUp {
+    from { transform: translateY(0) translateX(var(--drift)) scale(var(--scale)) }
+    to   { transform: translateY(-120vh) translateX(calc(var(--drift) * -1)) scale(var(--scale)) }
+  }
+
+  /* Main layout */
+  .wrap{
+    max-width:1000px; margin:auto; padding:24px clamp(16px,4vw,40px) 72px;
+  }
+  header.hero{
+    margin-top:12vh;
+    text-align:center;
+  }
+  .badge{
+    display:inline-block; padding:6px 12px; border-radius:999px;
+    background:linear-gradient(90deg, #ffafbd, #ffc3a0); color:#5a1032; font-weight:600;
+    box-shadow: var(--shadow);
+  }
+  h1{
+    font-size: clamp(28px, 4.5vw, 56px);
+    line-height:1.1; margin:14px 0 8px;
+    text-shadow:0 6px 24px #0006;
+  }
+  .subtitle{
+    font-size: clamp(14px, 2.3vw, 18px);
+    color:var(--muted);
+  }
+
+  /* Card */
+  .card{
+    margin:32px auto 0; padding:20px clamp(16px,3vw,28px);
+    background:linear-gradient(180deg,#ffffff16,#ffffff08);
+    border:1px solid #ffffff22; border-radius:var(--radius);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow);
+  }
+
+  /* Controls */
+  .controls{
+    display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:18px 0 4px;
+  }
+  .btn{
+    appearance:none; border:0; cursor:pointer;
+    padding:12px 16px; border-radius:14px; font-weight:700;
+    background: linear-gradient(180deg, #ff9ec1, #ff6fa5);
+    color:#3b0822; box-shadow: 0 6px 18px #ff2e6366;
+    transition: transform .08s ease, filter .2s ease;
+  }
+  .btn:hover{ filter:brightness(1.05) }
+  .btn:active{ transform: translateY(1px) scale(.99) }
+  .btn.ghost{
+    background:#ffffff12; color:#fff; box-shadow: inset 0 0 0 1px #ffffff2a, 0 6px 18px #0003;
+  }
+  .btn.gold{
+    background: linear-gradient(180deg, #ffe08a, #f9c667);
+    box-shadow: 0 6px 18px #f9c66766; color:#5b3300;
+  }
+
+  /* Typing text */
+  .typing{
+    font-size: clamp(18px, 2.8vw, 24px); text-align:center; min-height:3lh;
+    margin:8px auto 0; max-width: 850px;
+  }
+  .caret{
+    display:inline-block; width:1ch; border-right:2px solid var(--gold); animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { border-color: transparent } }
+
+  /* Slideshow */
+  .gallery{
+    position:relative; margin-top:20px; border-radius:18px; overflow:hidden;
+    aspect-ratio: 16/9; background:#00000055;
+    box-shadow: var(--shadow);
+  }
+  .slide{ position:absolute; inset:0; opacity:0; transition: opacity .6s ease; display:flex; align-items:center; justify-content:center; }
+  .slide.active{ opacity:1 }
+  .slide img, .slide video{ max-width:100%; max-height:100%; object-fit:contain; }
+  .pager{
+    position:absolute; inset:auto 0 8px 0; display:flex; gap:8px; justify-content:center;
+  }
+  .dot{
+    width:10px; height:10px; border-radius:999px; background:#ffffff66; border:1px solid #ffffff88;
+  }
+  .dot.active{ background:#fff }
+
+  .nav{
+    position:absolute; inset:0; display:flex; justify-content:space-between; align-items:center; padding:0 8px;
+  }
+  .nav button{
+    background:#00000055; border:1px solid #ffffff33; color:#fff; width:40px; height:40px; border-radius:12px; cursor:pointer;
+  }
+
+  /* Upload area */
+  .uploader{
+    margin-top:16px; display:flex; flex-wrap:wrap; gap:12px; justify-content:center;
+    font-size:14px; color:#ffe7f1;
+  }
+  input[type="file"]{
+    background:#ffffff12; color:#fff; padding:10px 12px; border-radius:12px; border:1px solid #ffffff2a;
+  }
+
+  /* Surprise hearts */
+  .hearts{ position:fixed; pointer-events:none; inset:0; overflow:visible; }
+  .heart{
+    position:absolute; font-size:18px; will-change: transform, opacity;
+    animation: floatHeart 2.8s ease-in forwards;
+    text-shadow: 0 6px 18px #0006;
+  }
+  @keyframes floatHeart{
+    0%{ transform: translate(-50%, 0) scale(.8); opacity:0 }
+    10%{ opacity:1 }
+    100%{ transform: translate(-50%, -140px) scale(1.4); opacity:0 }
+  }
+
+  /* Footer / print */
+  footer{
+    text-align:center; margin-top:28px; color:#ffecf7; font-size:13px; opacity:.9;
+  }
+  @media print{
+    .controls, .uploader, .nav, .pager, #startOverlay{ display:none !important }
+    body{ background:#fff; color:#111 }
+    .card{ background:#fff; border:0; box-shadow:none }
+    .gallery{ box-shadow:none; }
+  }
+
+  /* Start overlay for autoplay fallback */
+  #startOverlay{
+    position:fixed; inset:0; background: linear-gradient(135deg,#2a0e24ee,#3a0f2aee);
+    display:none; align-items:center; justify-content:center; z-index:30;
+  }
+  #startOverlay .inner{
+    text-align:center; background:#ffffff10; border:1px solid #ffffff2a; border-radius:20px; padding:24px;
+    box-shadow: var(--shadow); max-width:520px; margin:0 16px;
+  }
+</style>
+</head>
+<body>
+<canvas id="starsCanvas"></canvas>
+
+<!-- Floating balloons will be injected here -->
+<div id="balloons"></div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">🎂 Happy Birthday, My Love</span>
+    <h1>Selamat Ulang Tahun, <span id="nameTarget">Sayang</span>! ✨</h1>
+    <p class="subtitle">Semoga hari ini penuh tawa, pelukan hangat, dan keajaiban kecil yang selalu kita rayakan bersama.</p>
+  </header>
+
+  <section class="card">
+    <div class="controls">
+      <button id="playBtn" class="btn">▶️ Putar Musik</button>
+      <button id="pauseBtn" class="btn ghost">⏸️ Jeda Musik</button>
+      <button id="surpriseBtn" class="btn">💘 Kejutan</button>
+      <button id="printBtn" class="btn gold">🖨️ Cetak</button>
+      <button id="downloadBtn" class="btn ghost">⬇️ Download Ucapan</button>
+    </div>
+
+    <div class="typing" id="typing"></div>
+
+    <div class="gallery" id="gallery" aria-label="Kenangan Kita">
+      <!-- Slides injected by JS (default demo slides + user uploads) -->
+      <div class="nav">
+        <button id="prevBtn" aria-label="Sebelumnya">‹</button>
+        <button id="nextBtn" aria-label="Berikutnya">›</button>
+      </div>
+      <div class="pager" id="pager"></div>
+    </div>
+
+    <div class="uploader">
+      <label>Tambahkan Foto/Video:
+        <input id="fileInput" type="file" accept="image/*,video/*" multiple>
+      </label>
+      <label>Nama panggilan:
+        <input id="nameInput" type="text" placeholder="Sayang / Bby / Kesayangan">
+      </label>
+      <label>Musik romantis:
+        <input id="audioInput" type="file" accept="audio/*">
+      </label>
+    </div>
+  </section>
+
+  <footer>Made with 💖 – bebas kamu edit teks, warna, dan musiknya.</footer>
+</div>
+
+<!-- Hearts layer -->
+<div class="hearts" id="hearts"></div>
+
+<!-- Audio (source bisa diganti lewat uploader) -->
+<audio id="bgm" preload="auto" loop></audio>
+
+<!-- Autoplay fallback overlay -->
+<div id="startOverlay">
+  <div class="inner">
+    <h2>Sentuh untuk memulai 🎵</h2>
+    <p>Beberapa browser memblokir autoplay. Tap tombol di bawah untuk memulai musik & animasi.</p>
+    <button id="startBtn" class="btn">Mulai</button>
+  </div>
+</div>
+
+<script>
+/* -------------------------
+   Helper & State
+------------------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+const state = {
+  slides: [],
+  current: 0,
+  typingText:
+    "Selamat ulang tahun, {NAME}! Terima kasih sudah menjadi rumah terhangat untuk hatiku. " +
+    "Semoga semua mimpi indahmu jadi nyata. Aku mencintaimu, hari ini dan selalu. 💖",
+  name: "Sayang",
+  autoplayTried: false
+};
+
+/* -------------------------
+   Stars Canvas Background
+------------------------- */
+(function starsBG(){
+  const canvas = document.getElementById('starsCanvas');
+  const ctx = canvas.getContext('2d');
+  let w,h,stars;
+
+  function resize(){
+    w = canvas.width = innerWidth;
+    h = canvas.height = innerHeight;
+    stars = new Array(Math.floor((w*h)/12000)).fill().map(()=>({
+      x: Math.random()*w,
+      y: Math.random()*h,
+      r: Math.random()*1.4 + .3,
+      s: Math.random()*0.6 + 0.2,
+      a: Math.random()*1
+    }));
+  }
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = '#ffffff';
+    for(const st of stars){
+      st.y -= st.s*0.35; if(st.y < -2) st.y = h + 2;
+      st.x += Math.sin(st.y*0.01)*0.2;
+      ctx.globalAlpha = 0.6 + Math.sin((st.a += 0.03))*0.4;
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI*2); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', resize);
+  resize(); tick();
+})();
+
+/* -------------------------
+   Floating Balloons
+------------------------- */
+(function balloons(){
+  const wrap = document.getElementById('balloons');
+  const colors = ['#ff6fa5','#ffc3a0','#ffd166','#ff8fab','#ffcad4','#f9c667','#ffadad'];
+  function spawn(){
+    const b = document.createElement('div');
+    b.className='balloon';
+    const left = Math.random()*100;
+    const drift = (Math.random()*40-20)+'px';
+    const scale = (Math.random()*0.8+0.6).toFixed(2);
+    const dur = (Math.random()*8+12).toFixed(1);
+    b.style.left = left+'vw';
+    b.style.background = `radial-gradient(circle at 30% 30%, #fff6, transparent 40%), ${colors[Math.floor(Math.random()*colors.length)]}`;
+    b.style.setProperty('--drift', drift);
+    b.style.setProperty('--scale', scale);
+    b.style.animation = `floatUp ${dur}s linear forwards`;
+    wrap.appendChild(b);
+    setTimeout(()=> b.remove(), dur*1000);
+  }
+  setInterval(spawn, 1200);
+})();
+
+/* -------------------------
+   Typing Effect
+------------------------- */
+function typeText(el, text, speed=28){
+  el.innerHTML = '';
+  let i=0;
+  const span = document.createElement('span');
+  const caret = document.createElement('span'); caret.className='caret';
+  el.append(span, caret);
+  function step(){
+    if(i <= text.length){
+      span.textContent = text.slice(0,i);
+      i++; setTimeout(step, speed + Math.random()*30);
+    } else {
+      caret.remove();
+    }
+  }
+  step();
+}
+
+/* -------------------------
+   Slideshow (images & videos)
+------------------------- */
+const gallery = $('#gallery');
+const pager = $('#pager');
+
+function renderSlides(){
+  // Clear existing
+  $$('.slide').forEach(e=>e.remove());
+  pager.innerHTML='';
+
+  state.slides.forEach((item, idx)=>{
+    const s = document.createElement('div');
+    s.className = 'slide' + (idx===state.current ? ' active':'');
+    if(item.type.startsWith('image/')){
+      const img = new Image();
+      img.src = item.src; img.alt = item.name||`Foto ${idx+1}`;
+      s.appendChild(img);
+    } else if(item.type.startsWith('video/')){
+      const v = document.createElement('video');
+      v.src = item.src; v.controls = true; v.loop = true; v.playsInline = true;
+      s.appendChild(v);
+    }
+    gallery.appendChild(s);
+
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (idx===state.current ? ' active':'');
+    dot.addEventListener('click', ()=> goTo(idx));
+    pager.appendChild(dot);
+  });
+}
+
+function goTo(i){
+  if(state.slides.length===0) return;
+  state.current = (i + state.slides.length) % state.slides.length;
+  $$('.slide').forEach((e,idx)=> e.classList.toggle('active', idx===state.current));
+  $$('.dot').forEach((e,idx)=> e.classList.toggle('active', idx===state.current));
+}
+
+$('#prevBtn').addEventListener('click', ()=> goTo(state.current-1));
+$('#nextBtn').addEventListener('click', ()=> goTo(state.current+1));
+
+let autoTimer = null;
+function startAuto(){
+  clearInterval(autoTimer);
+  autoTimer = setInterval(()=> goTo(state.current+1), 4000);
+}
+function stopAuto(){
+  clearInterval(autoTimer);
+}
+
+/* -------------------------
+   Uploader (photos & videos)
+------------------------- */
+$('#fileInput').addEventListener('change', async (e)=>{
+  const files = Array.from(e.target.files || []);
+  for(const f of files){
+    const src = await fileToDataURL(f);
+    state.slides.push({ src, type: f.type || guessMime(f.name), name:f.name });
+  }
+  if(state.slides.length && state.current>=state.slides.length) state.current = 0;
+  renderSlides(); startAuto();
+});
+function fileToDataURL(f){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f); }); }
+function guessMime(name){
+  const ext = (name.split('.').pop()||'').toLowerCase();
+  const map = {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
+  return map[ext] || 'application/octet-stream';
+}
+
+/* -------------------------
+   Name binding
+------------------------- */
+const nameInput = $('#nameInput');
+nameInput.addEventListener('input', ()=>{
+  const val = nameInput.value.trim() || 'Sayang';
+  state.name = val;
+  $('#nameTarget').textContent = val;
+  // retype message
+  typeText($('#typing'), state.typingText.replaceAll('{NAME}', state.name));
+});
+
+/* -------------------------
+   Hearts Surprise
+------------------------- */
+$('#surpriseBtn').addEventListener('click', ()=>{
+  const layer = $('#hearts');
+  for(let i=0;i<24;i++){
+    const h = document.createElement('div');
+    h.className='heart';
+    h.textContent = ['💖','💘','💝','💗','❤️'][Math.floor(Math.random()*5)];
+    h.style.left = (Math.random()*80 + 10) + 'vw';
+    h.style.bottom = (Math.random()*10 + 6) + 'vh';
+    h.style.fontSize = (Math.random()*14 + 18) + 'px';
+    h.style.animationDuration = (Math.random()*1.2 + 2) + 's';
+    layer.appendChild(h);
+    setTimeout(()=> h.remove(), 3000);
+  }
+  // Add floating “I Love You”
+  const msg = document.createElement('div');
+  msg.textContent = 'I Love You';
+  msg.style.position='fixed';
+  msg.style.left='50%'; msg.style.top='50%'; msg.style.transform='translate(-50%,-50%)';
+  msg.style.fontSize='clamp(28px,6vw,64px)'; msg.style.fontWeight='800';
+  msg.style.color='#fff';
+  msg.style.textShadow='0 8px 28px #ff2e6388';
+  msg.style.opacity='0';
+  msg.style.transition='opacity .4s ease, transform .8s cubic-bezier(.2,.8,.2,1)';
+  document.body.appendChild(msg);
+  requestAnimationFrame(()=>{ msg.style.opacity='1'; msg.style.transform='translate(-50%,-52%) scale(1.04)'; });
+  setTimeout(()=>{ msg.style.opacity='0'; msg.style.transform='translate(-50%,-56%) scale(1.08)'; }, 1700);
+  setTimeout(()=> msg.remove(), 2500);
+});
+
+/* -------------------------
+   Music (autoplay with graceful fallback)
+------------------------- */
+const audioEl = $('#bgm');
+const playBtn = $('#playBtn');
+const pauseBtn = $('#pauseBtn');
+const overlay = $('#startOverlay');
+const startBtn = $('#startBtn');
+
+// Provide a tiny built-in “ping” as default so it’s valid audio (user should replace)
+const DEFAULT_BEEP = "data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAA..."; // shortened placeholder
+// Note: Replace DEFAULT_BEEP with your own base64 audio or upload via input.
+
+audioEl.src = DEFAULT_BEEP;
+
+$('#audioInput').addEventListener('change', async (e)=>{
+  const f = e.target.files?.[0];
+  if(!f) return;
+  audioEl.src = URL.createObjectURL(f);
+  tryAutoplay();
+});
+
+async function tryAutoplay(){
+  if(state.autoplayTried) return;
+  state.autoplayTried = true;
+  try{
+    await audioEl.play();
+    playBtn.textContent = '🎶 Sedang Berjalan';
+  }catch{
+    overlay.style.display='flex';
+  }
+}
+playBtn.addEventListener('click', ()=> audioEl.play());
+pauseBtn.addEventListener('click', ()=> audioEl.pause());
+startBtn.addEventListener('click', async ()=>{
+  overlay.style.display='none';
+  try{ await audioEl.play(); }catch{}
+});
+
+audioEl.addEventListener('play', ()=> playBtn.textContent='🎶 Sedang Berjalan');
+audioEl.addEventListener('pause', ()=> playBtn.textContent='▶️ Putar Musik');
+
+/* -------------------------
+   Print & Download
+------------------------- */
+$('#printBtn').addEventListener('click', ()=> window.print());
+
+$('#downloadBtn').addEventListener('click', ()=>{
+  // Download current greeting as a self-contained HTML file
+  const clone = document.documentElement.cloneNode(true);
+
+  // Remove overlay if visible
+  clone.querySelector('#startOverlay')?.remove();
+
+  // Inline current slides (object URLs are fine)
+  const doctype = '<!DOCTYPE html>';
+  const html = doctype + '\n' + '<html>' + clone.innerHTML + '</html>';
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const name = (state.name || 'Sayang').replace(/\s+/g,'_');
+  a.download = `Ucapan_UlangTahun_${name}.html`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+/* -------------------------
+   Init: demo slides & first render
+------------------------- */
+(async function init(){
+  // Demo slides (SVG data URLs, super ringan). Ganti dengan upload kamu.
+  const demo1 = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff9ec1"/><stop offset="1" stop-color="#ff6fa5"/>
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#g)"/>
+      <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle">
+        <text x="50%" y="45%" font-size="72" fill="#ffffff" opacity=".95">Kenangan Manis</text>
+        <text x="50%" y="62%" font-size="36" fill="#ffffff" opacity=".85">Tambahkan foto/video kalian ✨</text>
+      </g>
+    </svg>`);
+  const demo2 = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900">
+      <rect width="100%" height="100%" fill="#ffafbd"/>
+      <circle cx="400" cy="300" r="140" fill="#ffc3a0"/>
+      <circle cx="1200" cy="600" r="180" fill="#ffd166"/>
+      <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle">
+        <text x="50%" y="50%" font-size="72" fill="#5a1032">Selamat Ulang Tahun!</text>
+      </g>
+    </svg>`);
+  state.slides = [
+    {src: demo1, type:'image/svg+xml', name:'Slide 1'},
+    {src: demo2, type:'image/svg+xml', name:'Slide 2'},
+  ];
+  renderSlides();
+  startAuto();
+
+  // First typing
+  typeText($('#typing'), state.typingText.replaceAll('{NAME}', state.name));
+
+  // Try autoplay after first user interaction as well
+  document.addEventListener('click', onceTry, {capture:true});
+  document.addEventListener('keydown', onceTry, {capture:true});
+  setTimeout(tryAutoplay, 400); // attempt immediately; overlay shown if blocked
+  function onceTry(){
+    tryAutoplay();
+    document.removeEventListener('click', onceTry, {capture:true});
+    document.removeEventListener('keydown', onceTry, {capture:true});
+  }
+})();
+</script>
+</body>
+</html>
